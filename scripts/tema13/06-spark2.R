@@ -52,7 +52,7 @@ df.rates <- spark_read_jdbc(sc, "Movies_JDBC", options=list(
 library(dplyr)
 summarise(df.rates, count = n())
 
-train <- sdf_sample(df.rates, 0.7, replacement = F, seed = 2018) # sample_frac ya no va con Spark
+train <- sdf_sample(df.rates, 0.7, replacement = F, seed = 2018) # sample_frac() repite el sorteo y mezcla train y test
 summarise(train, count = n())
 
 test <- anti_join(df.rates, train)
