@@ -55,7 +55,7 @@
 - **Tema 12, Chicago:** el fichero completo no está en el repositorio; se usa `chicago-crime.csv` y el contorno de
   `maps`.
 - **Tema 13:** `RMongo` → `mongolite`; SparkR ya no está en CRAN y se carga desde la carpeta de Spark, que se instala
-  con `sparklyr::spark_install()` y pide Java 17 o posterior.
+  con `sparklyr::spark_install(version = "4.3")` y pide Java 17 o posterior.
 - **Claves:** los scripts ya no llevan claves escritas. Ponlas en tu fichero `.Renviron` y léelas con
   `Sys.getenv()`.
 
