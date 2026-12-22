@@ -16,6 +16,6 @@ wmt.m.ts <- ts(wmt.m$Adj.Close)
 wmt.m.ts
 d <- diff(as.numeric(wmt.m.ts))
 d
-wmt.m.return <- d / lag(as.numeric(wmt.m.ts), k = -1)
+wmt.m.return <- d / head(as.numeric(wmt.m.ts), -1) # precio del mes anterior. En el vídeo, lag(): sobra un último valor, reciclado (de ahí el aviso)
 View(wmt.m.return)
 hist(wmt.m.return, prob = T, col = "blue")

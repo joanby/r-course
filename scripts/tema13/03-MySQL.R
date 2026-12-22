@@ -3,7 +3,7 @@ install.packages("RODBC")
 install.packages("RJDBC")
 
 install.packages("ROracle")
-install.packages("RMySQL")
+install.packages("RMariaDB") # el sucesor de RMySQL
 
 library(RODBC)
 odbcDataSources()
@@ -27,8 +27,8 @@ df <- sqlQuery(con, "select * from RecommendationSystem.Orders")
 df
 
 
-library(RMySQL)
-con <- dbConnect(MySQL(),
+library(RMariaDB)
+con <- dbConnect(MariaDB(),
                  dbname = "RecommendationSystem",
                  host = "127.0.0.1", 
                  port = 3306, 
@@ -42,7 +42,7 @@ head(ac)
 df <- dbGetQuery(con, "select * from Accomodation where title like '%chalet%'")
 df
 
-dbWriteTable(con, "Orders", orders, row.names = F)
+dbWriteTable(con, "Orders", orders, row.names = F, overwrite = T) # ya la creó sqlSave
 
 dbReadTable(con, "Orders")
 
@@ -53,19 +53,18 @@ rs <- dbSendQuery(con, paste("SELECT a.location, max(a.price)",
                              "ORDER BY max(a.price) DESC"))
 
 while(!dbHasCompleted(rs)){
-  print(fetch(rs, n = 2)) # n = -1 para obtenerlos todos de golpe
+  print(dbFetch(rs, n = 2)) # n = -1 para obtenerlos todos de golpe
 }
 
 dbClearResult(rs)
 dbDisconnect(con)
-dbListConnections(dbDriver("MySQL"))
 
 
 library(RJDBC)
-driver <- JDBC("com.mysql.jdbc.Driver", 
-               classPath = "../lib/mysql-connector-java-5.1.45/mysql-connector-java-5.1.45-bin.jar", "'")
-con <- dbConnect(driver, "jdbc:mysql://127.0.0.1:3306/RecommendationSystem", 
-                 "jb", "1234", useSSL = F)
+driver <- JDBC("com.mysql.cj.jdbc.Driver", 
+               classPath = "../lib/mysql-connector-j-9.5.0.jar", "`") # dev.mysql.com/downloads/connector/j; el 5.1.45 no entra en MySQL 8.4
+con <- dbConnect(driver, "jdbc:mysql://127.0.0.1:3306/RecommendationSystem?useSSL=false&allowPublicKeyRetrieval=true", 
+                 "jb", "1234")
 
 dbReadTable(con, 'Accomodation')
 

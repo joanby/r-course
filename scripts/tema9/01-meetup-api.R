@@ -1,5 +1,5 @@
 #API Meetup
-api_key <- "1e2029242634661b60467297d5b282"
+api_key <- Sys.getenv("MEETUP_KEY") # la API REST de Meetup ya no existe: abajo se leen los datos guardados
 
 topic <- "mathematics"
 country <- "ES"
@@ -60,18 +60,16 @@ meetup.getGroups <- function(topic, api_key,
   groups
 }
 
-groups <- meetup.getGroups("mathematics", api_key, radius = 1000)
-groups
-
-members <- meetup.getUsers(groups, api_key)
-members
-
+# La API REST del vídeo cerró: hoy es GraphQL (https://api.meetup.com/gql-ext) y pide OAuth.
+# Estas llamadas ya no funcionan; seguimos con los ficheros que se guardaron entonces
+# groups <- meetup.getGroups("mathematics", api_key, radius = 1000)
+# members <- meetup.getUsers(groups, api_key)
 hiking.data <- fromJSON("../data/tema9/hiking-ny.json")
 hiking.groups <- hiking.data$results
-hiking.members <- meetup.getUsers(hiking.groups, api_key)
-
+# hiking.members <- meetup.getUsers(hiking.groups, api_key)
 
 library(data.table)
-users <- setDT(members)[, .SD[.N > 4], by = user_id]
-save(users, file="../data/tema9/meetup-users.Rdata")
+load("../data/tema9/meetup-users.Rdata") # users, ya filtrado: usuarios con más de 4 grupos
+head(users)
+setDT(users)[, .N, by = user_id][, min(N)]
 

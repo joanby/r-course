@@ -43,7 +43,7 @@ pairs(~mpg+displacement+horsepower+weight)
 
 
 #Combinación de plots con par
-old.par <- par()
+old.par <- par(no.readonly = TRUE) # sin los parámetros de solo lectura: par(old.par) ya no avisa
 old.par
 par(mfrow = c(1,2))
 

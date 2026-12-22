@@ -67,7 +67,7 @@ plot(gas.dec)
 
 
 
-gas.season.adjusted <- prices.ts[,2] - (gas.dec$seasonal)
+gas.season.adjusted <- exp(gas.l - gas.dec$seasonal) # la descomposición es del logaritmo: se resta en logaritmos y se deshace
 plot(gas.season.adjusted)
 
 n <- 12

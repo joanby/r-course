@@ -27,6 +27,6 @@ spplot(countries.sp, c("economy"))
 spplot(countries.sp, c("pop_est"))
 
 plot(countries.sp, 
-       col = countries.sp@data$mapcolor13)
+       col = ifelse(countries.sp@data$mapcolor13 > 0, countries.sp@data$mapcolor13, NA)) # hay un -99
 
 str(countries.sp@data)

@@ -1,5 +1,7 @@
 library(shiny)
 
+auto <- read.csv("../../../data/tema10/auto-mpg.csv")
+
 # Define server logic required to draw a histogram
 shinyServer(function(input, output) {
    

@@ -1,26 +1,13 @@
-install.packages(c("twitteR", "RColorBrewer", "plyr",
-                   "ggplot2", "devtools", "httr"))
-require(devtools)
+# twitteR y sentiment ya no se instalan en R 4.x y la API de Twitter de entonces no existe.
+# Aquí se usan textos propios y el léxico NRC de syuzhet, que también está en español
+install.packages(c("RColorBrewer", "ggplot2", "syuzhet"))
+library(syuzhet)
 
-install_url("https://cran.r-project.org/src/contrib/Archive/Rstem/Rstem_0.4-1.tar.gz")
-install_url("https://cran.r-project.org/src/contrib/Archive/slam/slam_0.1-37.tar.gz")
-install_url("https://cran.r-project.org/src/contrib/Archive/sentiment/sentiment_0.2.tar.gz")
-
-library(slam)
-library(sentiment)
-library(twitteR)
-
-api_key <- "Km07yXQyohsRRx6vr4DbKYF5C"
-api_secret <- "RDMCCXdwdmDZL0zI2Polj4KGG8Mc86B0IjfRNjfjShQJtmle6P"
-access_token <- "207177829-zzm2C1cG1oHxE77xgqGOpAay3PMBYhTpchEMtXBC"
-access_token_secret <- "Xh5GIQkQbzJnIXoHezfrtxrSdSHtR4KMhL6xX8ggYS0ub"
-
-setup_twitter_oauth(api_key, api_secret,
-                    access_token, access_token_secret)
-
-tweets <- searchTwitter("machinelearning", n = 1500, lang = "en")
-
-texts <- sapply(tweets, function(x) x$getText())
+texts <- c("RT @ana: Me encanta este curso de machine learning, es maravilloso http://t.co/abc",
+           "Odio cuando el modelo falla, qué desastre y qué tristeza",
+           "Hoy he entrenado 3 modelos de clasificación",
+           "Tengo miedo de que el servidor se rompa otra vez @soporte",
+           "Gran sorpresa: la regresión funciona y el equipo está feliz")
 
 clean.data <- function(text){
   #eliminar re-tweets y @ del texto original
@@ -64,21 +51,16 @@ names(texts) <- NULL
 
 ##analisis de sentimiento
 
-class_emo <- classify_emotion(texts, algorithm = "bayes", prior = 1)
+emo <- get_nrc_sentiment(texts, language = "spanish")
+head(emo)
 
-head(class_emo)
-
-emotion <- class_emo[,7]
-emotion[is.na(emotion)]<-"unknown"
+emotion <- names(emo)[1:8][max.col(emo[,1:8], ties.method = "first")]
+emotion[rowSums(emo[,1:8]) == 0] <- "unknown"
 head(emotion)
 
 #analisis de la polaridad
-
-class_pol <- classify_polarity(texts, algorithm = "bayes")
-
-head(class_pol)
-
-polarity <- class_pol[,4]
+polarity <- ifelse(emo$positive > emo$negative, "positive",
+                   ifelse(emo$positive < emo$negative, "negative", "neutral"))
 
 sent_df <- data.frame(text = texts, 
                       emotion = emotion, polarity = polarity, stringsAsFactors = F)
@@ -90,14 +72,14 @@ library(RColorBrewer)
 library(ggplot2)
 
 ggplot(sent_df, aes(x=emotion))+
-  geom_bar(aes(y = ..count.., fill=emotion))+
+  geom_bar(aes(y = after_stat(count), fill=emotion))+
   scale_fill_brewer(palette = "Set2")+
   labs(x="Categorías de emocion", y = "Número de Tweets")+
   labs(title = "Análisis de Sentimiento acerca de Machine Learning")
 
 
 ggplot(sent_df, aes(x=polarity))+
-  geom_bar(aes(y = ..count.., fill = polarity))+
+  geom_bar(aes(y = after_stat(count), fill = polarity))+
   scale_fill_brewer(palette = "Set3")+
   labs(x="Categorías de polaridad", y = "Número de Tweets")+
   labs(title="Análisis de Sentimiento acerca de Machine Learning")

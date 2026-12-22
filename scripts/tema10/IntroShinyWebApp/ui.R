@@ -22,7 +22,7 @@ shinyUI(
         ),
         tabPanel("Summary", verbatimTextOutput("summary")),
         tabPanel("Table", tableOutput("table")),
-        tabPanel("Data Table", dataTableOutput("datatable"))
+        tabPanel("Data Table", DT::DTOutput("datatable"))
       )
     )
   )

@@ -57,6 +57,8 @@ prp(fit, type = 2, nn=T, fallen.leaves = T,
 #Bagging 
 install.packages("ipred")
 library(ipred)
+# t.id quedó con las filas de education: hay que volver a partir Boston
+t.id <- createDataPartition(bh$MEDV, p = .7, list = F)
 bagging.fit <- bagging(MEDV~., data=bh[t.id, ])
 prediction.t <- predict(bagging.fit, bh[t.id,])
 sqrt(mean((prediction.t-bh[t.id,]$MEDV)^2))
@@ -68,5 +70,9 @@ sqrt(mean((prediction.v-bh[-t.id,]$MEDV)^2))
 install.packages("gbm")
 library(gbm)
 
-gbmfit <- gbm(MEDV~., data = bh, distribution = "gaussian")
-prediction.t <- predict(gbmfit, bh)
+gbmfit <- gbm(MEDV~., data = bh[t.id, ], distribution = "gaussian")
+prediction.t <- predict(gbmfit, bh[t.id, ])
+sqrt(mean((prediction.t-bh[t.id,]$MEDV)^2))
+
+prediction.v <- predict(gbmfit, bh[-t.id, ])
+sqrt(mean((prediction.v-bh[-t.id,]$MEDV)^2))

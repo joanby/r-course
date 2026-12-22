@@ -9,10 +9,12 @@ dat.2 <- fromJSON("../data/tema1/student-courses.json")
 
 install.packages('curl')
 library(curl)
-url <- "https://finance.yahoo.com/webservice/v1/symbols/allcurrencies/quote?format=json"
+# Yahoo cerró la dirección del vídeo (error 404). Frankfurter publica los cambios del BCE, sin clave
+url <- "https://api.frankfurter.dev/v1/latest?base=USD"
 currencies <- fromJSON(url)
 
-currency.data <- currencies$list$resources$resource$fields
+currency.data <- data.frame(name = paste0("USD/", names(currencies$rates)),
+                            price = unlist(currencies$rates))
 
 
 head(dat.1, 3)

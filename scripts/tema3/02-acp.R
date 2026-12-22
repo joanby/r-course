@@ -16,8 +16,10 @@ summary(acp)
 biplot(acp, scale = 0)
 
 
-pc1 <- apply(acp$rotation[,1]*usarrests, 1, sum)
-pc2 <- apply(acp$rotation[,2]*usarrests, 1, sum)
+# En el vídeo, apply(acp$rotation[,1]*usarrests, 1, sum): R recicla los 4 pesos por filas y no por
+# columnas, y los datos van sin estandarizar. Las puntuaciones están en acp$x
+pc1 <- acp$x[,1]
+pc2 <- acp$x[,2]
 
 usarrests$pc1 <- pc1 
 usarrests$pc2 <- pc2

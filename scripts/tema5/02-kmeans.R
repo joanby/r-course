@@ -3,8 +3,7 @@ rownames(protein) = protein$Country
 protein$Country = NULL
 protein.scaled = as.data.frame(scale(protein))
 
-library(devtools)
-devtools::install_github("kassambara/factoextra")
+install.packages("factoextra") # está en CRAN
 
 km <- kmeans(protein.scaled,4)
 km

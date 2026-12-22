@@ -1,9 +1,9 @@
 
-library(devtools)
-devtools::install_github("apache/spark@v2.2.1", 
-                         subdir = "R/pkg")
-
-library(SparkR)
+# SparkR salió de CRAN en 2021 y está obsoleto desde Spark 4.0, pero sigue viniendo dentro de Spark
+install.packages("sparklyr")
+sparklyr::spark_install(version = "4.3") # hace falta Java 17 o posterior
+Sys.setenv(SPARK_HOME = sparklyr::spark_install_find("4.3")$sparkVersionDir)
+library(SparkR, lib.loc = file.path(Sys.getenv("SPARK_HOME"), "R", "lib"))
 sparkR.session()
 
 iris.df <- createDataFrame(iris)

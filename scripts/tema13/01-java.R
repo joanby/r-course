@@ -75,3 +75,5 @@ jvm.props[[1]]
 #Lista de métodos disponibles
 .jmethods(s)
 .jmethods(s, "trim")
+
+setwd("../..") # volvemos a scripts/

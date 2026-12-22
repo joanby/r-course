@@ -1,10 +1,10 @@
 library(caret)
-install.packages(c("pROC", "DMwR", "caTools"))
+install.packages(c("pROC", "themis", "caTools")) # DMwR se retiró de CRAN en 2021
 library(pROC)
-library(DMwR)
+library(themis)
 library(caTools)
 
-ccdata <- read.csv("../data/tema8/creditcard.csv")
+ccdata <- read.csv(unz("../data/tema8/creditcard.csv.zip", "creditcard.csv")) # sin descomprimir
 
 head(ccdata)
 ccdata$Class <- factor(ifelse(ccdata$Class==0, "0", "1"))
@@ -16,7 +16,13 @@ test <- ccdata[-t.id,]
 table(training$Class)
 table(test$Class)
 
-training <- SMOTE(Class ~ ., training, perc.under = 100, perc.over = 200)
+# En el vídeo: SMOTE(Class ~ ., training, perc.under = 100, perc.over = 200). Con themis:
+# el doble de casos normales que de fraudes y, después, fraudes sintéticos hasta igualarlos (en el vídeo, hasta triplicarlos)
+fraude <- sum(training$Class == "1")
+normal <- sample(which(training$Class == "0"), 2 * fraude)
+training <- training[c(normal, which(training$Class == "1")),]
+training <- smote(training, var = "Class", over_ratio = 1)
+training <- as.data.frame(training)
 table(training$Class)
 
 training$Class <- as.numeric(training$Class)

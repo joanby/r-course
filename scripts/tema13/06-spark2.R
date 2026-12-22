@@ -1,5 +1,6 @@
-library(SparkR)
-sparkR.session()
+Sys.setenv(SPARK_HOME = sparklyr::spark_install_find("4.3")$sparkVersionDir)
+library(SparkR, lib.loc = file.path(Sys.getenv("SPARK_HOME"), "R", "lib"))
+sparkR.session(sparkConfig = list(spark.driver.extraClassPath = "../lib/mysql-connector-j-9.5.0.jar"))
 
 #Las casas de boston y ejemplo de clasificación
 
@@ -20,25 +21,25 @@ showDF(prediction, 6)
 
 # Sistema de recomendación con bases de datos en MySQL
 
-db.url <- "jdbc:mysql://localhost:3306/RecommendationSystem"
-df.rates <- read.jdbc(db.url, "RecommendationSystem.Rating", 
+db.url <- "jdbc:mysql://localhost:3306/RecommendationSystem?useSSL=false&allowPublicKeyRetrieval=true"
+df.rates <- read.jdbc(db.url, "RecommendationSystem.Rating",
+                      driver = "com.mysql.cj.jdbc.Driver",
                       user = "jb", password = "1234")
 
 
 
 install.packages("sparklyr")
 library(sparklyr)
-spark_install(version = "2.1.1")
-#Para actualizar sparklyr una vez instalado, lo hacemos desde su GIT
-devtools::install_github("rstudio/sparklyr")
+sparkR.session.stop()
+detach("package:SparkR") # sus funciones tapan las de dplyr
 
 
 config <- spark_config()
 config$`sparklyr.shell.driver-class-path` <- 
-  "../lib/mysql-connector-java-5.1.45/mysql-connector-java-5.1.45-bin.jar"
+  "../lib/mysql-connector-j-9.5.0.jar"
 
 sc <- spark_connect(master = "local",
-                    version = "2.2.1",
+                    version = "4.3",
                     config = config)
 
 df.rates <- spark_read_jdbc(sc, "Movies_JDBC", options=list(
@@ -48,16 +49,16 @@ df.rates <- spark_read_jdbc(sc, "Movies_JDBC", options=list(
                             dbtable="Rating")
                             )
 
+library(dplyr)
 summarise(df.rates, count = n())
 
-library(dplyr)
-train <- sample_frac(df.rates, 0.7, replace = F)
+train <- sdf_sample(df.rates, 0.7, replacement = F, seed = 2018) # sample_frac ya no va con Spark
 summarise(train, count = n())
 
 test <- anti_join(df.rates, train)
 summarise(test, count = n())
 
-model <- ml_als(test, rating_col = "rating", 
+model <- ml_als(train, rating_col = "rating", 
                 user_col = "userID", item_col = "movieID",
                 max_iter = 5, reg_param = 0.01)
 

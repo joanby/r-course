@@ -6,7 +6,7 @@ crime.data <- read.csv("../data/tema1/USArrests.csv",
 
 View(crime.data)
 
-crime.data <- cbind(state = rownames(crime.data), crime.data)
+names(crime.data)[1] <- "state" # en el vídeo, cbind(state = rownames(crime.data), ...): da 1, 2, 3... porque el estado es la columna X
 
 
 crime.data.1 <- gather(crime.data,

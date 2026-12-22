@@ -1,4 +1,5 @@
 library(mice)
+library(Hmisc) # aregImpute
 
 housing.data <- read.csv("../data/tema1/housing-with-missing-value.csv",
                          header = TRUE,

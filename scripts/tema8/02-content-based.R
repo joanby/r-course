@@ -67,7 +67,7 @@ getAverageClusterRating <- function(mclust, activeUser, minRating = 3){
   if(max(like$x)<minRating){
     like <- as.vector(0)
   } else {
-    like <- as.vector(t(max(subset(like, x>=minRating, select=cluster))))
+    like <- like$cluster[which.max(like$x)] # en el vídeo, el número de cluster más alto, no el mejor valorado
   }
   return(like)
 }
@@ -89,6 +89,7 @@ getRecommendedMovies <- function(like, mclust, m_title_df){
         )
       )
   }
+  return(recommend)
 }
 
 
@@ -99,7 +100,7 @@ getRecommendations <- function(movie_df, user_df, userID){
   like <- getAverageClusterRating(mclust, activeUser)
   recomendation <- getRecommendedMovies(like, mclust, movie_df)
   #eliminamos las películas que el usuario ya ha visto
-  recomendation <- recomendation[-activeUser$MovieID]
+  recomendation <- setdiff(recomendation, activeUser$MovieID) # en el vídeo, recomendation[-activeUser$MovieID] quita posiciones, no películas
   #añadimos el título de la película
   movieTitle <- movie_df[match(recomendation, movie_df$MovieID),2]
   recomendation <- data.frame(recomendation, movieTitle)
@@ -115,5 +116,5 @@ suggestMovies <- function(movie_df, user_df, user_id, num_movies){
 
 suggestMovies(movie_title_df, users_df, 308, 10)
 
-movie_title_df[match(movie_title_df$MovieID,
-                     users_df[users_df$UserID==196,]$MovieID),2]
+movie_title_df[match(users_df[users_df$UserID==196,]$MovieID,
+                     movie_title_df$MovieID),2] # match(lo que busco, dónde)

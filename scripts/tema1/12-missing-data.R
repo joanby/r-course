@@ -16,8 +16,9 @@ housing.data.2 <- housing.data[
 summary(housing.data.2)
 
 ##Eliminar toda una columna
-housing.data$rad <- NULL
-summary(housing.data)
+housing.data.4 <- housing.data # sobre una copia: rad hace falta más abajo
+housing.data.4$rad <- NULL
+summary(housing.data.4)
 
 drops <- c("rad", "ptratio")
 housing.data.3 <- housing.data[,!(names(housing.data) %in% drops)]

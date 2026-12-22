@@ -15,9 +15,9 @@ shinyServer(function(input, output) {
     data.frame(x=auto)
   })
   
-  output$datatable <- renderDataTable({
+  output$datatable <- DT::renderDT({
     auto
-  }, options = list(aLengthMenu = c(5,25,50),
-                    iDisplayLength = 5)
+  }, options = list(lengthMenu = c(5,25,50),
+                    pageLength = 5)
   )
 })

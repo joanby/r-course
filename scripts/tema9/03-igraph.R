@@ -37,7 +37,7 @@ plot.igraph(g, vertex.label = NA,
 
 E(g)$x 
 plot.igraph(g, edge.curved =T, edge.color = "black", 
-            edge.width = (E(g)-min(E(g))+1)/5)
+            edge.width = (E(g)$x-min(E(g)$x)+1)/5)
 
 
 

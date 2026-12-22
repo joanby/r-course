@@ -21,5 +21,5 @@ spatial_lines <- function(spdf, name = "dummy"){
   return(temp)
 }
 
-sp <- spatial_lines(nj.lines)
+sp <- spatial_lines(nj)
 plot(sp)

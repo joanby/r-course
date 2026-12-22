@@ -1,12 +1,14 @@
 library(shiny)
 
+auto <- read.csv("../../../data/tema10/auto-mpg.csv")
+
 # Define server logic required to draw a histogram
 shinyServer(function(input, output) {
   
   datasetInput <- reactive(
     switch(input$dataset, 
            "rock" = rock,
-           "mtcars" = cars,
+           "mtcars" = mtcars,
            "auto" = auto)
   ) 
   

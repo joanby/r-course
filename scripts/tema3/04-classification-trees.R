@@ -5,6 +5,7 @@ library(rpart.plot)
 
 banknote <- read.csv("../data/tema3/banknote-authentication.csv")
 
+RNGkind(sample.kind = "Rounding") # R 3.6 (2019) cambió sample(): así set.seed(2018) reparte como en el vídeo (avisa, es normal)
 set.seed(2018)
 
 training.ids <- createDataPartition(banknote$class, p = 0.7, list = F)
@@ -24,9 +25,7 @@ prp(mod, type = 2, extra = 104, nn = TRUE,
 
 mod$cptable
 
-# En el vídeo, mod$cptable[8, "CP"]: la penúltima fila. Con caret de hoy la partición aleatoria sale
-# distinta aunque la semilla sea la misma, el árbol tiene menos filas y la 8 no existe.
-mod.pruned <- prune(mod, mod$cptable[nrow(mod$cptable) - 1, "CP"])
+mod.pruned <- prune(mod, mod$cptable[8, "CP"])
 
 prp(mod.pruned, type = 2, extra = 104, nn = TRUE,
     fallen.leaves = TRUE, faclen = 4, varlen = 8,

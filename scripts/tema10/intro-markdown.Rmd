@@ -8,6 +8,7 @@ output:
     toc : yes
   word_document: default
   pdf_document: default
+always_allow_html: true # si no, las tablas HTML paran la salida en Word y PDF
 ---
 * * * 
 # R Markdown

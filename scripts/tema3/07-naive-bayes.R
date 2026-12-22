@@ -10,4 +10,4 @@ mod
 
 pred <- predict(mod, ep[-t.ids,])
 tab <- table(ep[-t.ids,]$Purchase, pred, dnn = c("Actual", "Predicha"))
-confusionMatrix(tab)
+confusionMatrix(t(tab)) # caret espera las predicciones en filas: por eso se traspone

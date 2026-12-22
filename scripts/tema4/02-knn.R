@@ -1,13 +1,14 @@
 install.packages("FNN")
 
-library(dummies)
+library(fastDummies) # dummies se retiró de CRAN
 library(FNN)
 library(scales)
 library(caret)
 
 edu <- read.csv("../data/tema4/education.csv")
-dms <- dummy(edu$region, sep = "_")
-edu <- cbind(edu, dms)
+edu <- dummy_cols(edu, select_columns = "region") # en el vídeo: dummy(edu$region, sep = "_") y cbind
+
+rmse <- function(actual, predicted) sqrt(mean((actual - predicted)^2)) # la de 01-rms.R
 
 edu$urban.s <- rescale(edu$urban)
 edu$income.s <- rescale(edu$income)
@@ -87,7 +88,7 @@ rda.knn.reg.multi <- function(tr_predictors, val_predictors,
                                 tr_target, val_target, start_k, end_k){
   rms_errors <- vector()
   for(k in start_k:end_k){
-    rms_error <- rdacb.knn.reg(tr_predictors, val_predictors,
+    rms_error <- rda.knn.reg(tr_predictors, val_predictors,
                                tr_target, val_target, k)
     rms_errors <- c(rms_errors, rms_error)
   }

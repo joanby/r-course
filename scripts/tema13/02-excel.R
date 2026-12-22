@@ -2,9 +2,9 @@
 install.packages("xlsx")
 library(xlsx)
 
-auto <- read.csv("../../../data/tema13/auto-mpg.csv", stringsAsFactors=F)
+auto <- read.csv("../data/tema13/auto-mpg.csv", stringsAsFactors=F)
 
-write.xlsx(auto, file = "../../../data/tema13/auto.xlsx",
+write.xlsx(auto, file = "../data/tema13/auto.xlsx",
            sheetName = "Raw Data Autos", row.names = F)
 
 auto$kpg <- auto$mpg * 1.609
@@ -22,19 +22,19 @@ cs <- CellStyle(auto.wb) +
   Font(auto.wb, isBold = T, color="red")
 setCellStyle(cell.1, cs)
 
-saveWorkbook(auto.wb, "../../../data/tema13/auto-wb.xlsx")
+saveWorkbook(auto.wb, "../data/tema13/auto-wb.xlsx")
 
 
-wb <- loadWorkbook("../../../data/tema13/auto-wb.xlsx")
+wb <- loadWorkbook("../data/tema13/auto-wb.xlsx")
 sheets <- getSheets(wb)
 sheet <- sheets[[1]]
 addDataFrame(auto[,10:11], sheet, startColumn = 10, startRow = 3, row.names = F)
-saveWorkbook(wb, "../../../data/tema13/auto-new.xlsx")
+saveWorkbook(wb, "../data/tema13/auto-new.xlsx")
 
 
-new.auto <- read.xlsx("../../../data/tema13/auto-new.xlsx", sheetIndex = 1)
+new.auto <- read.xlsx("../data/tema13/auto-new.xlsx", sheetIndex = 1)
 head(new.auto)
-new.auto <- read.xlsx("../../../data/tema13/auto-new.xlsx", 
+new.auto <- read.xlsx("../data/tema13/auto-new.xlsx", 
                       sheetName = "auto1",
                       rowIndex = 3:10, colIndex= 1:9)
 head(new.auto)
